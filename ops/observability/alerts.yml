@@ -1,0 +1,12 @@
+groups:
+- name: backend.rules
+  rules: []
+
+
+- alert: BackupStale
+  expr: (time() - backup_last_success_unixtime) > 129600  # 36h
+  for: 15m
+  labels: { severity: ticket }
+  annotations:
+    summary: "Backup desactualizado"
+    description: "No se reporta backup exitoso en >36h"

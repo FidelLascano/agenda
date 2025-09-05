@@ -1,0 +1,73 @@
+{
+  "title": "Agenda \u2014 Overview",
+  "schemaVersion": 38,
+  "version": 1,
+  "panels": [
+    {
+      "type": "timeSeries",
+      "title": "HTTP req/s",
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total[1m]))"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "timeSeries",
+      "title": "Error rate (5xx %)",
+      "targets": [
+        {
+          "expr": "100 * sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m]))"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      }
+    },
+    {
+      "type": "timeSeries",
+      "title": "p95 latency (s)",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      }
+    },
+    {
+      "type": "timeSeries",
+      "title": "Outbox waiting/active/failed",
+      "targets": [
+        {
+          "expr": "queue_jobs_waiting{queue=\"outbox\"}"
+        },
+        {
+          "expr": "queue_jobs_active{queue=\"outbox\"}"
+        },
+        {
+          "expr": "queue_jobs_failed{queue=\"outbox\"}"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      }
+    }
+  ]
+}

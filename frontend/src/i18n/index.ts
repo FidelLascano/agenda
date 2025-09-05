@@ -1,0 +1,110 @@
+
+import i18n from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import LanguageDetector from 'i18next-browser-languagedetector'
+
+const resources = {
+  es: { translation: {
+    'app.title': 'Agenda Académica',
+    'events.title': 'Eventos',
+    'form.title': 'Título',
+    'form.type': 'Tipo (type_id)',
+    'form.owner': 'Docente (owner_id)',
+    'form.capacity': 'Capacidad',
+    'form.start': 'Inicio ISO',
+    'form.end': 'Fin ISO',
+    'form.location': 'Ubicación',
+    'form.description': 'Descripción',
+    'form.notify_all': 'Enviar a todos al crear',
+    'action.save': 'Guardar',
+    'counters.hold': 'Reserva',
+    'counters.registered': 'Confirmados',
+    'counters.waitlist': 'Lista espera',
+    'counters.cancelled': 'Cancelados',
+    'counters.expired': 'Vencidos',
+    'lang.es': 'Español', 'lang.en': 'Inglés', 'lang.ar': 'Árabe (RTL)',
+
+'settings.title': 'Preferencias',
+'settings.open': 'Abrir preferencias',
+'settings.language': 'Idioma',
+'settings.timezone': 'Zona horaria',
+'action.close': 'Cerrar',
+'action.savePreferences': 'Guardar preferencias',
+'table.student': 'Alumno',
+'table.status': 'Estado',
+'table.waitPos': 'Pos WL',
+'table.created': 'Creado',
+  },
+  en: { translation: {
+    'app.title': 'Academic Agenda',
+    'events.title': 'Events',
+    'form.title': 'Title',
+    'form.type': 'Type (type_id)',
+    'form.owner': 'Teacher (owner_id)',
+    'form.capacity': 'Capacity',
+    'form.start': 'Start (ISO)',
+    'form.end': 'End (ISO)',
+    'form.location': 'Location',
+    'form.description': 'Description',
+    'form.notify_all': 'Notify all on create',
+    'action.save': 'Save',
+    'counters.hold': 'Hold',
+    'counters.registered': 'Registered',
+    'counters.waitlist': 'Waitlist',
+    'counters.cancelled': 'Cancelled',
+    'counters.expired': 'Expired',
+    'lang.es': 'Spanish', 'lang.en': 'English', 'lang.ar': 'Arabic (RTL)',
+    'settings.title': 'Preferences',
+    'settings.open': 'Open preferences',
+    'settings.language': 'Language',
+    'settings.timezone': 'Time zone',
+    'action.close': 'Close',
+    'action.savePreferences': 'Save preferences',
+    'table.student': 'Student',
+    'table.status': 'Status',
+    'table.waitPos': 'WL Pos',
+    'table.created': 'Created',
+  },
+  ar: { translation: {
+    'app.title': 'أجندة أكاديمية',
+    'events.title': 'الفعاليات',
+    'form.title': 'العنوان',
+    'form.type': 'النوع (type_id)',
+    'form.owner': 'المعلم (owner_id)',
+    'form.capacity': 'السعة',
+    'form.start': 'البداية (ISO)',
+    'form.end': 'النهاية (ISO)',
+    'form.location': 'الموقع',
+    'form.description': 'الوصف',
+    'form.notify_all': 'إرسال للجميع عند الإنشاء',
+    'action.save': 'حفظ',
+    'counters.hold': 'حجز',
+    'counters.registered': 'مؤكدون',
+    'counters.waitlist': 'قائمة الانتظار',
+    'counters.cancelled': 'ملغاة',
+    'counters.expired': 'منتهية',
+    'lang.es': 'الإسبانية', 'lang.en': 'الإنجليزية', 'lang.ar': 'العربية (RTL)',
+    'settings.title': 'التفضيلات',
+    'settings.open': 'فتح التفضيلات',
+    'settings.language': 'اللغة',
+    'settings.timezone': 'المنطقة الزمنية',
+    'action.close': 'إغلاق',
+    'action.savePreferences': 'حفظ التفضيلات',
+    'table.student': 'الطالب',
+    'table.status': 'الحالة',
+    'table.waitPos': 'قائمة الانتظار',
+    'table.created': 'أُنشئ',
+  }
+}
+
+i18n
+  .use(LanguageDetector)
+  .use(initReactI18next)
+  .init({
+    resources,
+    fallbackLng: 'es',
+    interpolation: { escapeValue: false },
+    detection: { order: ['localStorage','navigator'], caches: ['localStorage'] }
+  })
+
+export default i18n

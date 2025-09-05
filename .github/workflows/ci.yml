@@ -1,0 +1,74 @@
+permissions:
+  contents: write
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: agenda_db
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Backend install
+        working-directory: backend
+        run: npm ci
+
+      - name: Frontend install
+        working-directory: frontend
+        run: npm ci || true
+
+      - name: Build backend
+        working-directory: backend
+        run: npm run build
+
+      - name: Run migrations
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/agenda_db
+        run: npm run db:migrate
+
+      - name: Tests (unit + e2e smoke)
+        working-directory: backend
+        run: npm test -- --ci --coverage
+
+- name: Generar badge de cobertura
+  uses: tj-actions/coverage-badge@v2
+  with:
+    filename: backend/coverage/lcov.info
+    output: badges/coverage.svg
+
+- name: Commit badge de cobertura
+  uses: EndBug/add-and-commit@v9
+  with:
+    add: "badges/coverage.svg"
+    message: "chore(ci): update coverage badge"
+  env:
+    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+- name: Subir artifact de cobertura HTML
+  uses: actions/upload-artifact@v4
+  with:
+    name: coverage-html
+    path: backend/coverage

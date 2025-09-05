@@ -1,0 +1,76 @@
+
+name: Scheduled DB Backup
+
+on:
+  schedule:
+    - cron: '0 2 * * *'   # 02:00 UTC diario
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar PostgreSQL client y awscli
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client awscli gpg
+
+      - name: Preparar variables
+        env:
+          PGHOST: ${{ secrets.PGHOST }}
+          PGPORT: ${{ secrets.PGPORT }}
+          PGUSER: ${{ secrets.PGUSER }}
+          PGPASSWORD: ${{ secrets.PGPASSWORD }}
+          PGDATABASE: ${{ secrets.PGDATABASE }}
+        run: |
+          echo "PGHOST=${PGHOST}" >> $GITHUB_ENV
+          echo "PGPORT=${PGPORT}" >> $GITHUB_ENV
+          echo "PGUSER=${PGUSER}" >> $GITHUB_ENV
+          echo "PGPASSWORD=${PGPASSWORD}" >> $GITHUB_ENV
+          echo "PGDATABASE=${PGDATABASE}" >> $GITHUB_ENV
+          echo "BACKUP_DIR=./backups" >> $GITHUB_ENV
+          echo "BACKUP_RETENTION_DAYS=14" >> $GITHUB_ENV
+          echo "BACKUP_COMPRESS=gzip" >> $GITHUB_ENV
+
+echo "BACKUP_ENCRYPT=${{ secrets.BACKUP_ENCRYPT || 'none' }}" >> $GITHUB_ENV
+echo "BACKUP_UPLOAD=${{ secrets.BACKUP_UPLOAD || 'none' }}" >> $GITHUB_ENV
+echo "BACKUP_S3_BUCKET=${{ secrets.BACKUP_S3_BUCKET }}" >> $GITHUB_ENV
+echo "BACKUP_S3_PREFIX=${{ secrets.BACKUP_S3_PREFIX }}" >> $GITHUB_ENV
+echo "S3_ENDPOINT=${{ secrets.S3_ENDPOINT }}" >> $GITHUB_ENV
+echo "BACKUP_S3_SSE=${{ secrets.BACKUP_S3_SSE }}" >> $GITHUB_ENV
+echo "BACKUP_S3_KMS_KEY_ID=${{ secrets.BACKUP_S3_KMS_KEY_ID }}" >> $GITHUB_ENV
+echo "BACKUP_GPG_RECIPIENT=${{ secrets.BACKUP_GPG_RECIPIENT }}" >> $GITHUB_ENV
+echo "BACKUP_GPG_PUBLIC_KEY=${{ secrets.BACKUP_GPG_PUBLIC_KEY }}" >> $GITHUB_ENV
+echo "BACKUP_ENCRYPT_PASSPHRASE=${{ secrets.BACKUP_ENCRYPT_PASSPHRASE }}" >> $GITHUB_ENV
+echo "AWS_ACCESS_KEY_ID=${{ secrets.AWS_ACCESS_KEY_ID }}" >> $GITHUB_ENV
+echo "AWS_SECRET_ACCESS_KEY=${{ secrets.AWS_SECRET_ACCESS_KEY }}" >> $GITHUB_ENV
+echo "AWS_REGION=${{ secrets.AWS_REGION || 'us-east-1' }}" >> $GITHUB_ENV
+
+
+      - name: Ejecutar backup
+        id: runbackup
+        run: bash ops/backup/backup.sh
+
+      - name: Empaquetar backup
+        run: |
+          mkdir -p dist_backup
+          cp "${{ steps.runbackup.outputs.BACKUP_FILE }}" dist_backup/
+
+      
+- name: Mostrar destino S3 (si aplica)
+  if: env.BACKUP_UPLOAD == 's3'
+  run: echo "Subido a: ${{ steps.runbackup.outputs.S3_URI }}"
+
+- name: Subir artifact
+
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_number }}
+          path: dist_backup
+          retention-days: 30

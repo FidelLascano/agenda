@@ -1,0 +1,37 @@
+
+name: CI FE — Lighthouse & A11y
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+jobs:
+  fe_ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install deps
+        run: npm ci
+      - name: Build FE
+        run: npm run build
+      - name: Serve dist
+        run: nohup npm run serve:dist &
+      - name: Wait for server
+        run: npx wait-on http://localhost:5173
+      - name: Playwright deps
+        run: npx playwright install --with-deps
+      - name: A11y (axe + Playwright)
+        run: npm run ci:a11y
+      - name: Lighthouse CI
+        run: npm run ci:lhci
+      - name: Upload LH report
+        uses: actions/upload-artifact@v4
+        with:
+          name: lhci-report
+          path: lhci-report

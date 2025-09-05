@@ -1,0 +1,32 @@
+
+groups:
+  - name: agenda-alerts
+    rules:
+      - alert: HighErrorRate
+        expr: sum(rate(http_requests_total{status_code=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) > 0.02
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "Error rate > 2%"
+          description: "La tasa de error 5xx superó 2% por 5m."
+      - alert: SlowP95
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le)) > 0.5
+        for: 10m
+        labels: { severity: ticket }
+        annotations:
+          summary: "p95 > 500ms"
+          description: "La latencia p95 excede 500ms por 10m."
+      - alert: QueueBacklog
+        expr: queue_jobs_waiting{queue="outbox"} > 100
+        for: 10m
+        labels: { severity: ticket }
+        annotations:
+          summary: "Backlog en outbox"
+          description: "queue_jobs_waiting(outbox) > 100 por 10m."
+      - alert: DLQItems
+        expr: queue_jobs_failed{queue="outbox"} > 0
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "Fallas en DLQ"
+          description: "Existen jobs fallidos en outbox."
